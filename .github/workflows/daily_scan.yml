@@ -2,8 +2,8 @@ name: Daily HKEX Bottom Reversal Scan & Deploy
 
 on:
   schedule:
-    # UTC 09:30 = 香港時間 (HKT) 17:30，每週一至五港股收市後執行
-    - cron: '30 9 * * 1-5'
+    # UTC 09:47 = 香港時間 (HKT) 17:47，避開整點/半點排隊高峰
+    - cron: '47 9 * * 1-5'
   workflow_dispatch: # 允許手動點擊執行
 
 permissions:
@@ -25,6 +25,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Python 3.11
         uses: actions/setup-python@v5
@@ -47,6 +49,7 @@ jobs:
           git add data/signals.json
           if ! git diff --staged --quiet; then
             git commit -m "chore: update HKEX bottom reversal signals ($(date -u +'%Y-%m-%d'))"
+            git pull --rebase origin main || true
             git push
           else
             echo "No changes in data/signals.json, skipping commit."
